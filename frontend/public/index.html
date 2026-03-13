@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wellspring — Daily Wellness</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --sage: #7a9e7e; --sage-light: #e8f0e9; --sage-dark: #4a6b4e;
+  --warm: #c8956c; --warm-light: #f5ede4; --warm-dark: #8a5a38;
+  --cream: #faf7f2; --parchment: #f0ebe0;
+  --ink: #2c2825; --ink-mid: #5a534d; --ink-soft: #8a8178; --ink-ghost: #ccc5ba;
+  --surface: #ffffff; --danger: #e05252; --radius: 16px; --radius-sm: 10px;
+}
+body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--ink); min-height: 100vh; line-height: 1.6; }
+
+/* ── AUTH SCREENS ─────────────────────────────────────────────────────── */
+.auth-screen {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  background: var(--cream); padding: 2rem;
+}
+.auth-card {
+  background: var(--surface); border-radius: 24px; border: 1px solid var(--parchment);
+  padding: 2.5rem 2rem; width: 100%; max-width: 400px;
+}
+.auth-logo { font-family: 'Lora', serif; font-size: 1.8rem; color: var(--sage-dark); text-align: center; margin-bottom: 0.25rem; }
+.auth-logo span { color: var(--warm); font-style: italic; }
+.auth-tagline { text-align: center; font-size: 0.85rem; color: var(--ink-soft); font-weight: 300; margin-bottom: 2rem; }
+.auth-tabs { display: flex; background: var(--parchment); border-radius: 12px; padding: 4px; margin-bottom: 1.5rem; }
+.auth-tab {
+  flex: 1; padding: 8px; border: none; background: transparent; border-radius: 8px;
+  font-family: 'DM Sans', sans-serif; font-size: 0.85rem; color: var(--ink-soft); cursor: pointer; transition: all 0.2s;
+}
+.auth-tab.active { background: var(--surface); color: var(--ink); font-weight: 500; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+.form-group { margin-bottom: 1rem; }
+.form-label { display: block; font-size: 0.78rem; color: var(--ink-soft); font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+.form-input {
+  width: 100%; padding: 10px 14px; border: 1px solid var(--parchment); border-radius: var(--radius-sm);
+  font-family: 'DM Sans', sans-serif; font-size: 0.9rem; color: var(--ink); background: var(--cream);
+  outline: none; transition: border-color 0.2s;
+}
+.form-input:focus { border-color: var(--sage); background: var(--surface); }
+.form-input.error { border-color: var(--danger); }
+.form-error { font-size: 0.75rem; color: var(--danger); margin-top: 4px; }
+.btn-primary {
+  width: 100%; padding: 12px; background: var(--sage); color: white; border: none;
+  border-radius: var(--radius-sm); font-family: 'DM Sans', sans-serif; font-size: 0.9rem;
+  font-weight: 500; cursor: pointer; transition: background 0.2s; margin-top: 0.5rem;
+}
+.btn-primary:hover { background: var(--sage-dark); }
+.btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+.auth-error {
+  background: #fef2f2; border: 1px solid #fca5a5; color: #b91c1c;
+  padding: 10px 14px; border-radius: var(--radius-sm); font-size: 0.85rem; margin-bottom: 1rem; display: none;
+}
+
+/* ── APP SHELL ────────────────────────────────────────────────────────── */
+#app { display: none; }
+header {
+  background: var(--surface); border-bottom: 1px solid var(--parchment);
+  padding: 0 2rem; display: flex; align-items: center; justify-content: space-between;
+  height: 64px; position: sticky; top: 0; z-index: 100;
+}
+.logo { font-family: 'Lora', serif; font-size: 1.4rem; color: var(--sage-dark); }
+.logo span { color: var(--warm); font-style: italic; }
+.header-right { display: flex; align-items: center; gap: 1rem; }
+.user-name { font-size: 0.85rem; color: var(--ink-soft); }
+.btn-logout {
+  padding: 6px 14px; border: 1px solid var(--parchment); border-radius: 8px;
+  background: transparent; font-family: 'DM Sans', sans-serif; font-size: 0.8rem;
+  color: var(--ink-soft); cursor: pointer; transition: all 0.2s;
+}
+.btn-logout:hover { border-color: var(--danger); color: var(--danger); }
+nav { display: flex; gap: 4px; background: var(--parchment); padding: 4px; border-radius: 12px; }
+nav button {
+  padding: 6px 16px; border: none; border-radius: 8px; background: transparent;
+  font-family: 'DM Sans', sans-serif; font-size: 0.8rem; color: var(--ink-soft); cursor: pointer; transition: all 0.2s;
+}
+nav button.active { background: var(--surface); color: var(--ink); font-weight: 500; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+main { max-width: 960px; margin: 0 auto; padding: 2rem 1.5rem; }
+.page { display: none; animation: fadeIn 0.3s ease; }
+.page.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ── SHARED COMPONENTS ───────────────────────────────────────────────── */
+.greeting { margin-bottom: 2rem; }
+.greeting h1 { font-family: 'Lora', serif; font-size: 2rem; font-weight: 400; line-height: 1.2; }
+.greeting p { color: var(--ink-soft); font-size: 0.9rem; margin-top: 4px; font-weight: 300; }
+.stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 1.5rem; }
+.stat-card { background: var(--surface); border-radius: var(--radius-sm); padding: 1.1rem 1.2rem; border: 1px solid var(--parchment); }
+.stat-label { font-size: 0.72rem; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 500; margin-bottom: 6px; }
+.stat-value { font-family: 'Lora', serif; font-size: 1.7rem; color: var(--ink); line-height: 1; }
+.stat-sub { font-size: 0.75rem; color: var(--ink-soft); margin-top: 4px; font-weight: 300; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem; }
+.card { background: var(--surface); border-radius: var(--radius); padding: 1.5rem; border: 1px solid var(--parchment); }
+.card-title { font-family: 'Lora', serif; font-size: 1rem; font-weight: 500; margin-bottom: 1rem; }
+
+/* ── MOOD ────────────────────────────────────────────────────────────── */
+.mood-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 1rem; }
+.mood-btn {
+  aspect-ratio: 1; border: 1.5px solid var(--parchment); border-radius: 12px; background: var(--cream);
+  cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 4px; transition: all 0.2s; font-size: 1.3rem; padding: 8px 4px;
+}
+.mood-btn span { font-size: 0.6rem; color: var(--ink-soft); font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; }
+.mood-btn:hover { border-color: var(--sage); transform: translateY(-2px); }
+.mood-btn.active { border-color: var(--sage); background: var(--sage-light); transform: translateY(-2px); }
+.mood-note textarea {
+  width: 100%; border: 1px solid var(--parchment); border-radius: var(--radius-sm);
+  padding: 10px 12px; font-family: 'DM Sans', sans-serif; font-size: 0.85rem;
+  color: var(--ink); background: var(--cream); resize: none; height: 72px; outline: none;
+}
+.mood-note textarea:focus { border-color: var(--sage); }
+.mood-note textarea::placeholder { color: var(--ink-ghost); }
+.btn-save-mood {
+  margin-top: 8px; padding: 8px 18px; background: var(--sage); color: white; border: none;
+  border-radius: var(--radius-sm); font-family: 'DM Sans', sans-serif; font-size: 0.85rem;
+  font-weight: 500; cursor: pointer; transition: background 0.2s; width: 100%;
+}
+.btn-save-mood:hover { background: var(--sage-dark); }
+
+/* ── HABITS ──────────────────────────────────────────────────────────── */
+.habit-list { display: flex; flex-direction: column; gap: 2px; }
+.habit-item { display: flex; align-items: center; gap: 12px; padding: 10px 8px; border-radius: var(--radius-sm); cursor: pointer; transition: background 0.15s; user-select: none; }
+.habit-item:hover { background: var(--cream); }
+.habit-check { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--ink-ghost); flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all 0.25s; }
+.habit-item.done .habit-check { background: var(--sage); border-color: var(--sage); }
+.habit-check svg { display: none; }
+.habit-item.done .habit-check svg { display: block; }
+.habit-text { font-size: 0.88rem; color: var(--ink-mid); flex: 1; }
+.habit-item.done .habit-text { color: var(--ink-soft); text-decoration: line-through; text-decoration-color: var(--ink-ghost); }
+.add-habit-row { display: flex; gap: 8px; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--parchment); }
+.add-habit-row input { flex: 1; border: 1px solid var(--parchment); border-radius: var(--radius-sm); padding: 8px 12px; font-family: 'DM Sans', sans-serif; font-size: 0.85rem; color: var(--ink); background: var(--cream); outline: none; }
+.add-habit-row input:focus { border-color: var(--sage); }
+.btn-add { background: var(--sage); color: white; border: none; border-radius: var(--radius-sm); padding: 8px 16px; font-family: 'DM Sans', sans-serif; font-size: 0.85rem; font-weight: 500; cursor: pointer; transition: background 0.2s; }
+.btn-add:hover { background: var(--sage-dark); }
+
+/* ── CHART ───────────────────────────────────────────────────────────── */
+.chart-card { background: var(--surface); border-radius: var(--radius); padding: 1.5rem; border: 1px solid var(--parchment); margin-bottom: 1.5rem; }
+.chart-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.2rem; }
+.chart-legend { display: flex; gap: 1rem; }
+.legend-item { display: flex; align-items: center; gap: 6px; font-size: 0.75rem; color: var(--ink-soft); }
+.legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+.bars-area { display: flex; align-items: flex-end; gap: 8px; height: 120px; }
+.bar-group { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+.bar-inner { width: 100%; display: flex; gap: 3px; align-items: flex-end; height: 100%; justify-content: center; }
+.bar-seg { width: 10px; border-radius: 4px 4px 0 0; }
+.bar-day { font-size: 0.7rem; color: var(--ink-ghost); text-transform: uppercase; letter-spacing: 0.04em; }
+.bar-today .bar-day { color: var(--sage-dark); font-weight: 500; }
+
+/* ── QUOTE ───────────────────────────────────────────────────────────── */
+.quote-card { background: var(--sage-light); border-radius: var(--radius); padding: 1.5rem 2rem; margin-bottom: 1.5rem; border: 1px solid rgba(122,158,126,0.2); position: relative; overflow: hidden; }
+.quote-mark { font-family: 'Lora', serif; font-size: 4rem; color: var(--sage); opacity: 0.2; position: absolute; top: 0; left: 1rem; line-height: 1; }
+.quote-text { font-family: 'Lora', serif; font-size: 1rem; color: var(--sage-dark); font-style: italic; line-height: 1.6; position: relative; }
+.quote-author { font-size: 0.75rem; color: var(--sage); margin-top: 8px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; position: relative; }
+
+/* ── JOURNAL ─────────────────────────────────────────────────────────── */
+.journal-entry { background: var(--surface); border-radius: var(--radius); padding: 1.5rem; border: 1px solid var(--parchment); margin-bottom: 1.5rem; }
+.journal-date-label { font-size: 0.75rem; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.5rem; }
+.journal-textarea { width: 100%; border: none; font-family: 'Lora', serif; font-size: 1rem; color: var(--ink); background: transparent; resize: none; outline: none; line-height: 1.8; min-height: 200px; }
+.journal-textarea::placeholder { color: var(--ink-ghost); font-style: italic; }
+.journal-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--parchment); }
+.word-count { font-size: 0.75rem; color: var(--ink-ghost); }
+.btn-save-journal { background: var(--warm); color: white; border: none; border-radius: var(--radius-sm); padding: 8px 20px; font-family: 'DM Sans', sans-serif; font-size: 0.85rem; font-weight: 500; cursor: pointer; transition: background 0.2s; }
+.btn-save-journal:hover { background: var(--warm-dark); }
+.past-entries { display: flex; flex-direction: column; gap: 12px; }
+.past-entry { background: var(--surface); border-radius: var(--radius-sm); padding: 1rem 1.2rem; border: 1px solid var(--parchment); cursor: pointer; transition: border-color 0.2s; }
+.past-entry:hover { border-color: var(--ink-ghost); }
+.past-entry-date { font-size: 0.72rem; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+.past-entry-preview { font-size: 0.88rem; color: var(--ink-mid); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: 'Lora', serif; }
+
+/* ── INSIGHTS ────────────────────────────────────────────────────────── */
+.insight-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 1.5rem; }
+.insight-card { background: var(--surface); border-radius: var(--radius); padding: 1.5rem; border: 1px solid var(--parchment); }
+.insight-card.wide { grid-column: 1 / -1; }
+.insight-icon { width: 36px; height: 36px; border-radius: 10px; background: var(--sage-light); display: flex; align-items: center; justify-content: center; font-size: 1rem; margin-bottom: 0.75rem; }
+.insight-card.warm .insight-icon { background: var(--warm-light); }
+.insight-title { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-soft); font-weight: 500; margin-bottom: 4px; }
+.insight-value { font-family: 'Lora', serif; font-size: 1.4rem; margin-bottom: 4px; }
+.insight-desc { font-size: 0.8rem; color: var(--ink-soft); line-height: 1.5; font-weight: 300; }
+
+/* ── TOAST ───────────────────────────────────────────────────────────── */
+.toast { position: fixed; bottom: 2rem; right: 2rem; background: var(--ink); color: white; padding: 12px 20px; border-radius: var(--radius-sm); font-size: 0.85rem; opacity: 0; transform: translateY(8px); transition: all 0.3s; pointer-events: none; z-index: 999; }
+.toast.show { opacity: 1; transform: translateY(0); }
+
+/* ── LOADING ─────────────────────────────────────────────────────────── */
+.loading { text-align: center; padding: 3rem; color: var(--ink-soft); font-size: 0.9rem; }
+
+/* ── RESPONSIVE ──────────────────────────────────────────────────────── */
+@media (max-width: 640px) {
+  .two-col { grid-template-columns: 1fr; }
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+  .insight-grid { grid-template-columns: 1fr; }
+  .insight-card.wide { grid-column: 1; }
+  header { padding: 0 1rem; }
+  main { padding: 1.5rem 1rem; }
+  .header-right .user-name { display: none; }
+  nav button { padding: 6px 10px; font-size: 0.75rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── AUTH SCREENS ──────────────────────────────────────────────────────── -->
+<div id="auth-screen" class="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo">Well<span>spring</span></div>
+    <div class="auth-tagline">Your daily wellness companion</div>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchTab('login')">Sign in</button>
+      <button class="auth-tab" onclick="switchTab('register')">Create account</button>
+    </div>
+
+    <div id="auth-error" class="auth-error"></div>
+
+    <!-- Login Form -->
+    <form id="login-form" onsubmit="handleLogin(event)">
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" id="login-email" class="form-input" placeholder="you@example.com" required autocomplete="email">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" id="login-password" class="form-input" placeholder="••••••••" required autocomplete="current-password">
+      </div>
+      <button type="submit" class="btn-primary" id="login-btn">Sign in</button>
+    </form>
+
+    <!-- Register Form -->
+    <form id="register-form" style="display:none" onsubmit="handleRegister(event)">
+      <div class="form-group">
+        <label class="form-label">Your name</label>
+        <input type="text" id="reg-name" class="form-input" placeholder="Jane Smith" required autocomplete="name">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" id="reg-email" class="form-input" placeholder="you@example.com" required autocomplete="email">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password <span style="font-weight:300;text-transform:none;letter-spacing:0">(min 8 characters)</span></label>
+        <input type="password" id="reg-password" class="form-input" placeholder="••••••••" required minlength="8" autocomplete="new-password">
+      </div>
+      <button type="submit" class="btn-primary" id="register-btn">Create account</button>
+    </form>
+  </div>
+</div>
+
+<!-- ── APP SHELL ─────────────────────────────────────────────────────────── -->
+<div id="app">
+  <header>
+    <div class="logo">Well<span>spring</span></div>
+    <nav>
+      <button class="active" onclick="showPage('today', this)">Today</button>
+      <button onclick="showPage('journal', this)">Journal</button>
+      <button onclick="showPage('insights', this)">Insights</button>
+    </nav>
+    <div class="header-right">
+      <span class="user-name" id="user-name-display"></span>
+      <button class="btn-logout" onclick="logout()">Sign out</button>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- TODAY PAGE -->
+    <div class="page active" id="page-today">
+      <div class="greeting">
+        <h1 id="greeting-text">Good morning</h1>
+        <p>How are you feeling today?</p>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Mood today</div>
+          <div class="stat-value" id="stat-mood">—</div>
+          <div class="stat-sub" id="stat-mood-sub">Not logged yet</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Habits done</div>
+          <div class="stat-value" id="stat-habits">0 / 0</div>
+          <div class="stat-sub" id="stat-habits-sub">Start your habits</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Day streak</div>
+          <div class="stat-value" id="stat-streak">0</div>
+          <div class="stat-sub">days logged</div>
+        </div>
+      </div>
+
+      <div class="quote-card">
+        <div class="quote-mark">"</div>
+        <div class="quote-text" id="quote-text"></div>
+        <div class="quote-author" id="quote-author"></div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-title">How are you feeling?</div>
+          <div class="mood-grid">
+            <button class="mood-btn" onclick="selectMood(this,'Amazing',5)">😄<span>Amazing</span></button>
+            <button class="mood-btn" onclick="selectMood(this,'Good',4)">🙂<span>Good</span></button>
+            <button class="mood-btn" onclick="selectMood(this,'Okay',3)">😐<span>Okay</span></button>
+            <button class="mood-btn" onclick="selectMood(this,'Low',2)">😔<span>Low</span></button>
+            <button class="mood-btn" onclick="selectMood(this,'Rough',1)">😞<span>Rough</span></button>
+          </div>
+          <div class="mood-note">
+            <textarea id="mood-note" placeholder="Add a note... (optional)"></textarea>
+          </div>
+          <button class="btn-save-mood" onclick="saveMood()">Save mood</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Daily habits</div>
+          <div class="habit-list" id="habit-list"><div class="loading">Loading habits...</div></div>
+          <div class="add-habit-row">
+            <input type="text" id="new-habit-input" placeholder="Add a new habit..." maxlength="60"
+              onkeydown="if(event.key==='Enter') addHabit()">
+            <button class="btn-add" onclick="addHabit()">Add</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-header">
+          <div class="card-title" style="margin:0;">This week at a glance</div>
+          <div class="chart-legend">
+            <div class="legend-item"><div class="legend-dot" style="background:var(--sage)"></div><span>Mood</span></div>
+          </div>
+        </div>
+        <div class="bars-area" id="weekly-chart"></div>
+      </div>
+    </div>
+
+    <!-- JOURNAL PAGE -->
+    <div class="page" id="page-journal">
+      <div class="greeting">
+        <h1>Journal</h1>
+        <p>Write freely. This is your space.</p>
+      </div>
+      <div class="journal-entry">
+        <div class="journal-date-label" id="journal-date-label"></div>
+        <textarea class="journal-textarea" id="journal-input"
+          placeholder="What's on your mind today? Write anything — thoughts, gratitude, worries, wins..."
+          oninput="updateWordCount()"></textarea>
+        <div class="journal-actions">
+          <span class="word-count" id="word-count">0 words</span>
+          <button class="btn-save-journal" onclick="saveJournal()">Save entry</button>
+        </div>
+      </div>
+      <div style="margin-bottom:1rem;"><div class="card-title" style="font-family:'Lora',serif;font-size:1rem;">Past entries</div></div>
+      <div class="past-entries" id="past-entries"></div>
+    </div>
+
+    <!-- INSIGHTS PAGE -->
+    <div class="page" id="page-insights">
+      <div class="greeting">
+        <h1>Insights</h1>
+        <p>Patterns from your wellness journey.</p>
+      </div>
+      <div class="insight-grid">
+        <div class="insight-card">
+          <div class="insight-icon">📈</div>
+          <div class="insight-title">Average mood</div>
+          <div class="insight-value" id="ins-avg-mood">—</div>
+          <div class="insight-desc" id="ins-avg-mood-desc">Log your mood to see trends.</div>
+        </div>
+        <div class="insight-card warm">
+          <div class="insight-icon">🔥</div>
+          <div class="insight-title">Day streak</div>
+          <div class="insight-value" id="ins-streak">0</div>
+          <div class="insight-desc">Days logged in the last 30 days.</div>
+        </div>
+        <div class="insight-card">
+          <div class="insight-icon">✅</div>
+          <div class="insight-title">Habits today</div>
+          <div class="insight-value" id="ins-habit-pct">—</div>
+          <div class="insight-desc" id="ins-habit-desc">Complete habits to track progress.</div>
+        </div>
+        <div class="insight-card warm">
+          <div class="insight-icon">📓</div>
+          <div class="insight-title">Journal entries</div>
+          <div class="insight-value" id="ins-journal-count">0</div>
+          <div class="insight-desc">Total entries written.</div>
+        </div>
+        <div class="insight-card wide">
+          <div class="insight-icon">💡</div>
+          <div class="insight-title">Best mood logged</div>
+          <div class="insight-value" id="ins-best-day">—</div>
+          <div class="insight-desc" id="ins-best-desc">Log more days to find your patterns.</div>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-header"><div class="card-title" style="margin:0;">Mood over 7 days</div></div>
+        <div class="bars-area" id="insights-chart" style="height:160px;"></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── CONFIG ──────────────────────────────────────────────────────────────────
+// When running locally: http://localhost:3000
+// When deployed: leave as '' (same origin)
+const API = '';
+
+const QUOTES = [
+  { text: "Take care of your body. It's the only place you have to live.", author: "Jim Rohn" },
+  { text: "Almost everything will work again if you unplug it for a few minutes, including you.", author: "Anne Lamott" },
+  { text: "Wellness is the complete integration of body, mind, and spirit.", author: "Greg Anderson" },
+  { text: "Self-care is not self-indulgence, it is self-preservation.", author: "Audre Lorde" },
+  { text: "It is health that is real wealth and not pieces of gold and silver.", author: "Mahatma Gandhi" },
+  { text: "Rest when you're weary. Refresh and renew yourself, your body, your mind, your spirit.", author: "Ralph Marston" },
+];
+
+const DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+// ── STATE ───────────────────────────────────────────────────────────────────
+let token = localStorage.getItem('ws_token');
+let currentUser = null;
+let appData = { habits: [], moods: [], journal: [], streak: 0 };
+let selectedMood = null;
+
+// ── API HELPERS ─────────────────────────────────────────────────────────────
+async function api(method, path, body) {
+  const opts = {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+  };
+  if (token) opts.headers['Authorization'] = 'Bearer ' + token;
+  if (body) opts.body = JSON.stringify(body);
+  const res = await fetch(API + path, opts);
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || data.errors?.[0]?.msg || 'Request failed');
+  return data;
+}
+
+// ── AUTH ────────────────────────────────────────────────────────────────────
+function switchTab(tab) {
+  document.querySelectorAll('.auth-tab').forEach((t, i) => t.classList.toggle('active', (i === 0) === (tab === 'login')));
+  document.getElementById('login-form').style.display = tab === 'login' ? 'block' : 'none';
+  document.getElementById('register-form').style.display = tab === 'register' ? 'block' : 'none';
+  hideAuthError();
+}
+
+function showAuthError(msg) {
+  const el = document.getElementById('auth-error');
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+function hideAuthError() { document.getElementById('auth-error').style.display = 'none'; }
+
+async function handleLogin(e) {
+  e.preventDefault();
+  hideAuthError();
+  const btn = document.getElementById('login-btn');
+  btn.disabled = true; btn.textContent = 'Signing in...';
+  try {
+    const data = await api('POST', '/api/auth/login', {
+      email: document.getElementById('login-email').value,
+      password: document.getElementById('login-password').value,
+    });
+    token = data.token;
+    localStorage.setItem('ws_token', token);
+    currentUser = data.user;
+    showApp();
+  } catch (err) {
+    showAuthError(err.message);
+  } finally {
+    btn.disabled = false; btn.textContent = 'Sign in';
+  }
+}
+
+async function handleRegister(e) {
+  e.preventDefault();
+  hideAuthError();
+  const btn = document.getElementById('register-btn');
+  btn.disabled = true; btn.textContent = 'Creating account...';
+  try {
+    const data = await api('POST', '/api/auth/register', {
+      name: document.getElementById('reg-name').value,
+      email: document.getElementById('reg-email').value,
+      password: document.getElementById('reg-password').value,
+    });
+    token = data.token;
+    localStorage.setItem('ws_token', token);
+    currentUser = data.user;
+    showApp();
+  } catch (err) {
+    showAuthError(err.message);
+  } finally {
+    btn.disabled = false; btn.textContent = 'Create account';
+  }
+}
+
+function logout() {
+  token = null;
+  currentUser = null;
+  localStorage.removeItem('ws_token');
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('auth-screen').style.display = 'flex';
+}
+
+// ── INIT ─────────────────────────────────────────────────────────────────────
+async function init() {
+  if (token) {
+    try {
+      currentUser = await api('GET', '/api/auth/me');
+      showApp();
+    } catch {
+      localStorage.removeItem('ws_token');
+      token = null;
+    }
+  }
+}
+
+async function showApp() {
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  document.getElementById('user-name-display').textContent = currentUser.name;
+
+  // Greeting
+  const hour = new Date().getHours();
+  document.getElementById('greeting-text').textContent =
+    (hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening') + ', ' + currentUser.name.split(' ')[0];
+
+  // Date labels
+  const now = new Date();
+  document.getElementById('journal-date-label').textContent =
+    DAYS[now.getDay()] + ', ' + MONTHS[now.getMonth()] + ' ' + now.getDate() + ', ' + now.getFullYear();
+
+  // Quote
+  const q = QUOTES[now.getDate() % QUOTES.length];
+  document.getElementById('quote-text').textContent = q.text;
+  document.getElementById('quote-author').textContent = '— ' + q.author;
+
+  await loadSummary();
+}
+
+// ── DATA LOADING ─────────────────────────────────────────────────────────────
+async function loadSummary() {
+  try {
+    appData = await api('GET', '/api/wellness/summary');
+    renderHabits();
+    renderWeekChart();
+    renderJournalEntries();
+    updateStats();
+    // Check if mood logged today
+    const today = new Date().toDateString();
+    const todayMood = appData.moods.find(m => new Date(m.logged_at).toDateString() === today);
+    if (todayMood) {
+      document.getElementById('stat-mood').textContent = todayMood.mood;
+      document.getElementById('stat-mood-sub').textContent = 'Logged today';
+      selectedMood = { label: todayMood.mood, score: todayMood.score };
+      document.querySelectorAll('.mood-btn').forEach(btn => {
+        if (btn.textContent.includes(todayMood.mood)) btn.classList.add('active');
+      });
+    }
+  } catch (err) {
+    showToast('Failed to load data');
+    console.error(err);
+  }
+}
+
+// ── MOOD ─────────────────────────────────────────────────────────────────────
+function selectMood(btn, label, score) {
+  document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  selectedMood = { label, score };
+}
+
+async function saveMood() {
+  if (!selectedMood) { showToast('Select a mood first!'); return; }
+  try {
+    await api('POST', '/api/wellness/mood', {
+      mood: selectedMood.label,
+      score: selectedMood.score,
+      note: document.getElementById('mood-note').value || null,
+    });
+    document.getElementById('stat-mood').textContent = selectedMood.label;
+    document.getElementById('stat-mood-sub').textContent = 'Logged just now';
+    showToast('Mood saved!');
+    // Refresh moods for chart
+    const freshMoods = await api('GET', '/api/wellness/mood?days=7');
+    appData.moods = freshMoods;
+    renderWeekChart();
+  } catch (err) { showToast(err.message); }
+}
+
+// ── HABITS ───────────────────────────────────────────────────────────────────
+function renderHabits() {
+  const list = document.getElementById('habit-list');
+  if (!appData.habits.length) { list.innerHTML = '<p style="color:var(--ink-ghost);font-size:0.85rem;padding:8px;">No habits yet. Add one below!</p>'; return; }
+  list.innerHTML = '';
+  appData.habits.forEach(h => {
+    const div = document.createElement('div');
+    div.className = 'habit-item' + (h.done ? ' done' : '');
+    div.innerHTML = `
+      <div class="habit-check">
+        <svg width="12" height="10" viewBox="0 0 12 10" fill="none">
+          <path d="M1 5l3.5 3.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <span class="habit-text">${h.name}</span>`;
+    div.onclick = () => toggleHabit(h.id);
+    list.appendChild(div);
+  });
+  updateStats();
+}
+
+async function toggleHabit(id) {
+  const h = appData.habits.find(x => x.id === id);
+  if (!h) return;
+  h.done = !h.done; // optimistic update
+  renderHabits();
+  try {
+    await api('PATCH', `/api/wellness/habits/${id}/toggle`);
+    updateStats();
+  } catch (err) {
+    h.done = !h.done; // revert on error
+    renderHabits();
+    showToast('Failed to update habit');
+  }
+}
+
+async function addHabit() {
+  const input = document.getElementById('new-habit-input');
+  const name = input.value.trim();
+  if (!name) return;
+  try {
+    const newHabit = await api('POST', '/api/wellness/habits', { name });
+    appData.habits.push({ ...newHabit, done: false });
+    input.value = '';
+    renderHabits();
+    showToast('Habit added!');
+  } catch (err) { showToast(err.message); }
+}
+
+function updateStats() {
+  const done = appData.habits.filter(h => h.done).length;
+  const total = appData.habits.length;
+  document.getElementById('stat-habits').textContent = done + ' / ' + total;
+  document.getElementById('stat-streak').textContent = appData.streak;
+  document.getElementById('stat-habits-sub').textContent =
+    done === total && total > 0 ? 'All done! Great job!' : done > 0 ? 'Keep going!' : 'Start your habits';
+}
+
+// ── CHART ─────────────────────────────────────────────────────────────────────
+function renderWeekChart() { renderChart('weekly-chart', 80); }
+
+function renderChart(containerId, maxH) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = '';
+  const today = new Date();
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(today);
+    d.setDate(today.getDate() - i);
+    const ds = d.toDateString();
+    const entry = appData.moods.find(m => new Date(m.logged_at).toDateString() === ds);
+    const moodH = entry ? Math.round((entry.score / 5) * maxH) : 0;
+    const isToday = i === 0;
+    const group = document.createElement('div');
+    group.className = 'bar-group' + (isToday ? ' bar-today' : '');
+    group.innerHTML = `
+      <div class="bar-inner">
+        <div class="bar-seg" style="background:var(--sage);height:${moodH}px;" title="${entry ? entry.mood : 'No log'}"></div>
+      </div>
+      <div class="bar-day">${DAYS[d.getDay()]}</div>`;
+    container.appendChild(group);
+  }
+}
+
+// ── JOURNAL ──────────────────────────────────────────────────────────────────
+function updateWordCount() {
+  const text = document.getElementById('journal-input').value.trim();
+  const words = text ? text.split(/\s+/).length : 0;
+  document.getElementById('word-count').textContent = words + (words === 1 ? ' word' : ' words');
+}
+
+async function saveJournal() {
+  const content = document.getElementById('journal-input').value.trim();
+  if (!content) { showToast('Write something first!'); return; }
+  try {
+    const entry = await api('POST', '/api/wellness/journal', { content });
+    appData.journal.unshift(entry);
+    document.getElementById('journal-input').value = '';
+    updateWordCount();
+    renderJournalEntries();
+    showToast('Entry saved!');
+  } catch (err) { showToast(err.message); }
+}
+
+function renderJournalEntries() {
+  const container = document.getElementById('past-entries');
+  if (!appData.journal.length) {
+    container.innerHTML = '<p style="color:var(--ink-ghost);font-size:0.85rem;font-style:italic;">No entries yet. Start writing above.</p>';
+    return;
+  }
+  container.innerHTML = appData.journal.map((e, i) => {
+    const d = new Date(e.created_at);
+    const label = DAYS[d.getDay()] + ', ' + MONTHS[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear();
+    const preview = e.content.length > 80 ? e.content.slice(0, 80) + '...' : e.content;
+    return `<div class="past-entry" onclick="loadEntry(${i})">
+      <div class="past-entry-date">${label}</div>
+      <div class="past-entry-preview">${preview}</div>
+    </div>`;
+  }).join('');
+}
+
+function loadEntry(idx) {
+  document.getElementById('journal-input').value = appData.journal[idx].content;
+  updateWordCount();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── INSIGHTS ─────────────────────────────────────────────────────────────────
+function renderInsights() {
+  const moods = appData.moods;
+  if (moods.length > 0) {
+    const avg = moods.reduce((s, m) => s + m.score, 0) / moods.length;
+    const labels = ['', 'Rough', 'Low', 'Okay', 'Good', 'Amazing'];
+    document.getElementById('ins-avg-mood').textContent = labels[Math.round(avg)];
+    document.getElementById('ins-avg-mood-desc').textContent = 'Based on ' + moods.length + ' log' + (moods.length > 1 ? 's' : '');
+    const best = moods.reduce((a, b) => a.score > b.score ? a : b);
+    const bd = new Date(best.logged_at);
+    document.getElementById('ins-best-day').textContent = DAYS[bd.getDay()] + ' — ' + best.mood;
+    document.getElementById('ins-best-desc').textContent = 'Your best logged mood this week.';
+  }
+  document.getElementById('ins-streak').textContent = appData.streak + (appData.streak === 1 ? ' day' : ' days');
+  const done = appData.habits.filter(h => h.done).length;
+  const total = appData.habits.length;
+  if (total > 0) {
+    document.getElementById('ins-habit-pct').textContent = Math.round((done / total) * 100) + '%';
+    document.getElementById('ins-habit-desc').textContent = done + ' of ' + total + ' habits done today.';
+  }
+  document.getElementById('ins-journal-count').textContent = appData.journal.length;
+  renderChart('insights-chart', 120);
+}
+
+// ── NAV ───────────────────────────────────────────────────────────────────────
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'insights') renderInsights();
+}
+
+// ── TOAST ─────────────────────────────────────────────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ── BOOT ──────────────────────────────────────────────────────────────────────
+init();
+</script>
+</body>
+</html>
